@@ -1,0 +1,10 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./packages/core" },
+    { "path": "./packages/common" },
+    { "path": "./packages/compiler" },
+    { "path": "./packages/cli" },
+    { "path": "./apps/playground" }
+  ]
+}

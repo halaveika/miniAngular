@@ -1,0 +1,10 @@
+{
+  "name": "playground",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc -b",
+    "start": "node dist/index.js",
+    "lint": "eslint --ext .ts src --report-unused-disable-directives"
+  }
+}
