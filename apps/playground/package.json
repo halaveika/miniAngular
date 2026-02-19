@@ -5,6 +5,7 @@
   "scripts": {
     "build": "tsc -b",
     "start": "node dist/index.js",
-    "lint": "eslint --ext .ts src --report-unused-disable-directives"
+    "lint": "eslint --ext .ts src --report-unused-disable-directives",
+    "test": "echo 'no tests yet'"
   }
 }
