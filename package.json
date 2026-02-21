@@ -16,9 +16,10 @@
     "build": "tsc -b",
     "build:packages": "tsc -b packages/*",
     "build:apps": "tsc -b apps/*",
-    "lint": "npm run lint --workspaces",
-    "test": "npm run test --workspaces",
-    "clean": "rimraf node_modules **/dist package-lock.json",
+    "lint": "eslint --ext .ts packages apps --report-unused-disable-directives",
+    "test": "vitest run",
+    "check": "npm run lint && npm run typecheck && npm run test",
+    "clean": "rimraf node_modules package-lock.json dist packages/common/dist packages/core/dist packages/compiler/dist packages/cli/dist apps/playground/dist",
     "dev": "npm run start --workspaces"
   },
   "devDependencies": {

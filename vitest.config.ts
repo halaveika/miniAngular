@@ -4,7 +4,12 @@ import path from 'path';
 export default defineConfig({
   test: {
     globals: true,
-    include: ['**/__tests__/**/*.spec.ts', '**/test/**/*.spec.ts', '**/*.spec.ts'],
+    include: [
+      'packages/**/test/**/*.spec.ts',
+      'packages/**/*.spec.ts',
+      'apps/**/test/**/*.spec.ts',
+      'apps/**/*.spec.ts',
+    ],
   },
   resolve: {
     alias: {

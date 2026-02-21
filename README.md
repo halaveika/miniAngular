@@ -47,19 +47,20 @@ miniAngular/
 
 ## Available Commands
 
-All commands are executable from the repository root and use `npm workspaces` to coordinate execution:
+All commands are executable from the repository root and enforce consistency across all packages:
 
-| Command | Purpose | Output |
-|---------|---------|--------|
-| `npm install` | Install dependencies for all packages | `node_modules/`, `package-lock.json` |
-| `npm run typecheck` | Type-check without building (strict mode enforced) | No errors if successful |
-| `npm run build` | Build all packages to `dist/` with declarations | `.js`, `.d.ts`, `.d.ts.map` files |
-| `npm run build:packages` | Build only packages (excludes apps) | Package dist/ artifacts |
-| `npm run build:apps` | Build only apps | App dist/ artifacts |
-| `npm run lint` | Lint all packages with ESLint | ESLint report (strict rules) |
-| `npm run test --workspaces` | Run all tests (vitest + smoke tests) | Test results |
-| `npm run clean` | Remove all build artifacts and node_modules | Clean state |
-| `npm run dev` | Run start scripts in all packages (development) | Package-specific output |
+| Command | Purpose | Notes |
+|---------|---------|-------|
+| `npm install` | Install dependencies for all packages | Installs all workspace packages |
+| `npm run lint` | ESLint static analysis across packages | Uses TypeScript-aware rules; strict |
+| `npm run typecheck` | Type-check with strict settings (no build) | Uses TypeScript project references |
+| `npm run build` | Build all packages to `dist/` with declarations | Incremental, respects package references |
+| `npm run build:packages` | Build only packages (excludes apps) | Faster for package-only development |
+| `npm run build:apps` | Build only apps | Faster for app-only development |
+| `npm run test` | Run all vitest tests across workspace | Smoke tests verify wiring |
+| `npm run check` | Full validation: lint → typecheck → test | **Recommended before every commit** |
+| `npm run clean` | Remove all build artifacts and node_modules | Returns to clean state |
+| `npm run dev` | Run start scripts in all packages | For local development |
 
 ## TypeScript Configuration
 
@@ -75,38 +76,71 @@ All commands are executable from the repository root and use `npm workspaces` to
 
 ## Building & Running
 
+### Pre-Commit Quality Gate
+Before committing code, run the `check` command to validate lint, types, and tests:
+```bash
+npm run check
+```
+This runs (in order):
+1. **Lint** (`npm run lint`) — ESLint with TypeScript rules
+2. **Type Check** (`npm run typecheck`) — Strict TypeScript validation  
+3. **Test** (`npm run test`) — Vitest suite execution
+
+Exit code 0 means all checks passed. Fix any reported issues before committing.
+
 ### From Clean Environment
 ```bash
-# Complete build pipeline (as CI would do)
+# Complete validation pipeline (as CI would do)
 npm install
-npm run typecheck
-npm run build
-npm run lint
-npm run test --workspaces
+npm run check          # Runs lint → typecheck → test
+npm run build          # Build all packages with declarations
 ```
 
 ### Development Workflow
 ```bash
-# During development, use typecheck for fast feedback
+# Type-check only (fast feedback during development)
 npm run typecheck
 
-# Build when ready to test artifacts
-npm run build
+# Format and lint code
+npm run lint           # Check for violations
+npm run lint --fix     # Auto-fix fixable issues (through ESLint)
 
-# Run specific package command
+# Test a specific package
+npm run test -- packages/common  # Run only common package tests
+
+# Build specific package (incremental)
 npm run build --workspace=@miniangular/core
-npm run test --workspace=@miniangular/common
+
+# Full local validation before pushing
+npm run check
 ```
 
-### Testing
+### Testing & Linting
+
+**Vitest** is configured to discover tests in `**/ test/**/*.spec.ts` patterns:
 ```bash
-# Run all tests across packages
-npm run test --workspaces
+# Run all tests
+npm run test
 
-# Run specific package tests only
-npm run test --workspace=@miniangular/common
+# Watch mode (for development)
+npm run test -- --watch
 
-# Test files are located in: packages/*/test/*.spec.ts
+# Run specific package tests
+npm run test -- packages/common
+```
+
+**ESLint** configuration enforces TypeScript rules:
+- Uses `@typescript-eslint/parser` for TS-aware analysis
+- Extends `plugin:@typescript-eslint/recommended`
+- Prettier integration for consistent formatting
+- Ignores: `dist/`, `node_modules/`
+
+```bash
+# Check all code
+npm run lint
+
+# Auto-fix fixable violations
+npm run lint -- --fix
 ```
 
 ## How to Add a New Package
@@ -133,29 +167,36 @@ npm run typecheck  # TS1023 error if cycles detected
 
 ## Troubleshooting
 
-### "Missing composite option" error
-Ensure `composite: true` is set in the package's `tsconfig.json`:
-```json
-{
-  "compilerOptions": {
-    "composite": true
-  }
-}
-```
+### Lint errors on import paths
+**Error**: `eslint Cannot find module '@miniangular/...'`  
+**Solution**: 
+- Ensure packages are built: `npm run build`
+- Check `package.json` exports field is properly configured
+- Verify vitest.config.ts has correct path aliases
 
-### "Circular reference" errors
-Check that all `references` in `tsconfig.json` files follow the acyclic dependency chain. Use `npm run typecheck` to identify the problematic reference.
+### Tests not discovered
+**Error**: `vitest No test files found`  
+**Solution**:
+- Test files must match pattern: `**/*test**/*.spec.ts` or `**/test/**/*.spec.ts`
+- Ensure correct extension: `.spec.ts` not `.test.ts`
+- Check vitest.config.ts includes pattern
 
-### "Cannot find module" or type errors
-1. Ensure dependencies have been built: `npm run build`
-2. Verify `@miniangular/*` imports point to correct package names  
-3. Check that the imported package exports are defined in its `package.json` exports field
+### Type errors in one package block entire build
+**Error**: `tsc error TS...` in a single package  
+**Reason**: This is intentional — TypeScript project references require all packages to be type-safe  
+**Solution**: Fix the type error in the reported package, then rerun `npm run typecheck`
 
-### Build takes long time
-Use workspace-scoped builds to avoid unnecessary compilation:
+### ESLint reports "unused disable directives"
+**Error**: `/* eslint-disable-next-line */ unused`  
+**Solution**: Remove the disable comment (rule already fixed or doesn't apply)
+
+### All linting errors appear suddenly after npm install
+**Cause**: Version mismatch in eslint or typescript  
+**Solution**: 
 ```bash
-# Only rebuild affected package
-npm run build --workspace=@miniangular/core
+npm run clean          # Remove node_modules
+npm install            # Fresh install
+npm run check          # Validate again
 ```
 
 ## Development Guidelines
@@ -173,10 +214,14 @@ This setup has been validated to ensure:
 ✅ Monorepo structure with npm workspaces  
 ✅ TypeScript strict mode enabled across all packages  
 ✅ No circular project references (DAG verified)  
-✅ Root-level `typecheck`, `build`, `lint`, `test` commands all succeed  
+✅ Root-level `lint`, `typecheck`, `build`, `test`, `check` commands all succeed  
 ✅ Deterministic builds from clean environment  
 ✅ Package declarations (`.d.ts`) generated correctly  
-✅ Type checking enforces all strict rules (see `VALIDATION.md` for evidence)
+✅ Type checking enforces all strict rules  
+✅ ESLint lints all workspace packages with TypeScript rules  
+✅ Vitest discovers and runs all `.spec.ts` tests  
+✅ Smoke test in `@miniangular/common` validates wiring  
+✅ Check command runs quality gates in recommended order (lint → typecheck → test)  
 
 ## See Also
 

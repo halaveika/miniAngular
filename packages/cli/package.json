@@ -6,8 +6,8 @@
   "types": "dist/index.d.ts",
   "scripts": {
     "build": "tsc -b",
-    "typecheck": "tsc -b --noEmit",
-    "lint": "eslint --ext .ts src --report-unused-disable-directives",
-    "test": "echo 'no tests yet'"
+    "typecheck": "tsc -b",
+    "lint": "eslint src --ext .ts --report-unused-disable-directives",
+    "test": "vitest run"
   }
 }
