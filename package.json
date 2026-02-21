@@ -12,14 +12,14 @@
   ],
   "scripts": {
     "bootstrap": "npm install",
-    "typecheck": "tsc -b",
+    "typecheck": "tsc --noEmit",
     "build": "tsc -b",
     "build:packages": "tsc -b packages/*",
     "build:apps": "tsc -b apps/*",
     "lint": "eslint --ext .ts packages apps --report-unused-disable-directives",
     "test": "vitest run",
     "check": "npm run lint && npm run typecheck && npm run test",
-    "clean": "rimraf node_modules package-lock.json dist packages/common/dist packages/core/dist packages/compiler/dist packages/cli/dist apps/playground/dist",
+    "clean": "rimraf node_modules package-lock.json dist packages/common/dist packages/core/dist packages/compiler/dist packages/cli/dist apps/playground/dist packages/common/tsconfig.tsbuildinfo packages/core/tsconfig.tsbuildinfo packages/compiler/tsconfig.tsbuildinfo packages/cli/tsconfig.tsbuildinfo apps/playground/tsconfig.tsbuildinfo",
     "dev": "npm run start --workspaces"
   },
   "devDependencies": {
