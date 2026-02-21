@@ -12,7 +12,7 @@
   ],
   "scripts": {
     "bootstrap": "npm install",
-    "typecheck": "tsc -b --noEmit",
+    "typecheck": "tsc -b",
     "build": "tsc -b",
     "build:packages": "tsc -b packages/*",
     "build:apps": "tsc -b apps/*",
