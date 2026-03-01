@@ -143,6 +143,34 @@ npm run lint
 npm run lint -- --fix
 ```
 
+## Using the CLI
+
+### mini-ng - Project Scaffolding Tool
+
+The `mini-ng` CLI provides a command to quickly scaffold new miniAngular projects:
+
+```bash
+# Create a new project
+mini-ng new my-app
+
+# Preview what would be created (no files written)
+mini-ng new my-app --dry-run
+```
+
+The scaffold creates a minimal but complete miniAngular starter project with:
+- `package.json` with build scripts
+- `tsconfig.json` with strict TypeScript configuration  
+- `src/index.ts` starter entry point
+
+**After scaffolding**, follow the printed next steps:
+```bash
+cd my-app
+npm install
+npm run build
+```
+
+See [docs/cli.md](docs/cli.md) for complete CLI documentation.
+
 ## How to Add a New Package
 
 See [docs/adding-packages.md](docs/adding-packages.md) for step-by-step instructions, including:
