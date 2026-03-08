@@ -1,3 +1,11 @@
+node_modules/
+dist/
+**/dist/
+package-lock.json
+.env
+/.idea
+/.vscode
+*.log
 # Angular specific
 /dist/
 /out-tsc/
