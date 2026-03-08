@@ -4,10 +4,13 @@
   "private": true,
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "bin": {
+    "mini-ng": "dist/index.js"
+  },
   "scripts": {
     "build": "tsc -b",
-    "typecheck": "tsc -b",
+    "typecheck": "tsc --noEmit",
     "lint": "eslint src --ext .ts --report-unused-disable-directives",
-    "test": "vitest run"
+    "test": "vitest run --config ./vitest.config.ts"
   }
 }
